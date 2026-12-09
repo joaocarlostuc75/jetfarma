@@ -219,6 +219,48 @@
       .pill.active .n{background:rgba(255,255,255,.2);color:#fff}
       @media (prefers-color-scheme: dark){.pill .n{color:var(--teal)}}
 
+      /* ---------- Catalog layout + sidebar (PC) ---------- */
+      .catalog-layout{display:block}
+      .catalog-main{min-width:0}
+      .catalog-sidebar{display:none}
+      .side-head{padding:2px 6px 0}
+      .side-head h3{font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:9px}
+      .side-head h3 svg{color:var(--teal-dark);flex-shrink:0}
+      @media (prefers-color-scheme: dark){.side-head h3 svg{color:var(--teal)}}
+      .side-head p{font-size:.82rem;color:var(--muted);font-weight:600;margin-top:4px;line-height:1.45}
+      .side-list{display:flex;flex-direction:column;gap:5px;margin-top:14px}
+      .side-cat{
+        display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+        text-align:left;border:1.5px solid transparent;background:transparent;color:var(--ink-2);
+        border-radius:12px;padding:10px 12px;font-weight:700;font-size:.92rem;min-height:2.75rem;
+        transition:background .15s ease,border-color .15s ease,color .15s ease;
+      }
+      .side-cat:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+      .side-cat.active{background:var(--navy);border-color:var(--navy);color:#fff}
+      .side-cat .side-label{display:flex;align-items:center;gap:9px;min-width:0}
+      .side-cat .side-dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex-shrink:0}
+      .side-cat.active .side-dot{background:var(--orange)}
+      .side-cat:hover .side-dot{background:var(--teal)}
+      .side-cat .n{font-size:.72rem;background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;padding:2px 8px;font-weight:800;flex-shrink:0;min-width:30px;text-align:center}
+      .side-cat.active .n{background:rgba(255,255,255,.2);color:#fff}
+      @media (prefers-color-scheme: dark){.side-cat .n{color:var(--teal)}.side-cat.active .n{color:#fff}}
+      .side-foot{margin-top:14px;border-top:1px dashed var(--line);padding:12px 6px 2px;font-size:.8rem;color:var(--muted);font-weight:600;line-height:1.5}
+      .side-foot b{color:var(--ink)}
+      @media (min-width:1024px){
+        .catalog-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start}
+        .catalog-sidebar{
+          display:block;position:sticky;top:92px;max-height:calc(100dvh - 112px);overflow-y:auto;
+          background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+          box-shadow:var(--shadow-sm);padding:18px 12px 14px;scrollbar-width:thin;
+        }
+        .toolbar .pills{display:none}
+        .catalog-main .grid{grid-template-columns:repeat(3,1fr);margin-top:18px}
+        .catalog-main .toolbar{position:relative}
+      }
+      @media (min-width:1024px) and (max-width:1180px){
+        .catalog-main .grid{grid-template-columns:repeat(3,1fr);gap:14px}
+      }
+
       /* ---------- Product grid ---------- */
       .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
       @media (max-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -589,6 +631,27 @@
             </div>
             <span class="count" id="resultCount">52 produtos</span>
           </div>
+          <div class="catalog-layout">
+          <aside class="catalog-sidebar" aria-label="Categorias do catálogo">
+            <div class="side-head">
+              <h3><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Categorias</h3>
+              <p>Filtre o catálogo por tipo de produto. A categoria selecionada fica destacada.</p>
+            </div>
+            <nav class="side-list" id="categorySidebar" aria-label="Lista de categorias">
+            <button type="button" class="side-cat active" aria-pressed="true"><span class="side-label"><span class="side-dot"></span>Todos</span> <span class="n">52</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Medicamentos</span> <span class="n">12</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Uso Controlado</span> <span class="n">6</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Vitaminas</span> <span class="n">4</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Suplementos</span> <span class="n">7</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Materiais Técnicos</span> <span class="n">11</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Pele e Beleza</span> <span class="n">2</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Bebê e Família</span> <span class="n">4</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Higiene</span> <span class="n">3</span></button>
+            <button type="button" class="side-cat" aria-pressed="false"><span class="side-label"><span class="side-dot"></span>Saúde em Casa</span> <span class="n">3</span></button>
+            </nav>
+            <p class="side-foot"><b>52 produtos</b> no catálogo. Use a busca ao lado para encontrar um item específico.</p>
+          </aside>
+          <div class="catalog-main">
           <div class="toolbar">
             <div class="toolbar-row">
               <div class="search-box">
@@ -670,6 +733,8 @@
             <article class="card"><div class="card-visual tint-5"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c2.9 3.9 5.8 7 5.8 9.9a5.8 5.8 0 1 1-11.6 0c0-2.9 2.9-6 5.8-9.9z"/><path d="M9.2 13.4a2.9 2.9 0 0 0 2 3.3"/></svg></div><div class="card-body"><span class="card-cat">Suplementos</span><span class="card-name">Melatonina 0,21 mg</span><span class="card-desc">Gotas 30 mL · ajuda a regular o sono</span><span class="card-rate"><span class="stars">★★★★★</span> 4,6 <span>(118)</span></span><div class="price-row"><span class="price">R$ 29,90</span></div><div class="card-foot"><button type="button" class="add-btn" data-act="add"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar</button></div></div></article>
             <article class="card"><div class="card-visual tint-4"><span class="tag off">-15%</span><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="8.6" width="17.2" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M12 7.8v8.4" transform="rotate(-45 12 12)"/><circle cx="9" cy="15" r=".4"/></svg></div><div class="card-body"><span class="card-cat">Suplementos</span><span class="card-name">Probiótico 10 Bilhões UFC</span><span class="card-desc">30 cápsulas · flora intestinal</span><span class="card-rate"><span class="stars">★★★★★</span> 4,7 <span>(96)</span></span><div class="price-row"><span class="price-old">R$ 64,90</span><span class="price">R$ 54,90</span></div><div class="card-foot"><button type="button" class="add-btn" data-act="add"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar</button></div></div></article>
             <article class="card"><div class="card-visual tint-3"><span class="tag off">-16%</span><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10M7.8 5.5 7 9v9.5A2 2 0 0 0 9 20.5h6a2 2 0 0 0 2-2V9l-.8-3.5"/><path d="M10 13.5h4M12 11.5v4"/></svg></div><div class="card-body"><span class="card-cat">Suplementos</span><span class="card-name">Pré-Treino Explosão</span><span class="card-desc">Pote 300 g · frutas vermelhas · com cafeína</span><span class="card-rate"><span class="stars">★★★★★</span> 4,7 <span>(187)</span></span><div class="price-row"><span class="price-old">R$ 94,90</span><span class="price">R$ 79,90</span></div><div class="card-foot"><button type="button" class="add-btn" data-act="add"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar</button></div></div></article>
+          </div>
+          </div>
           </div>
         </div>
       </section>
@@ -1057,6 +1122,7 @@
       function iconSvg(name, size) {
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.pill) + "</svg>";
       }
+
       function productVisual(p) {
         if (p.photo) return '<img src="' + String(p.photo).replace(/"/g, "") + '" alt="' + String(p.name).replace(/"/g, "") + '" loading="lazy" onerror="this.style.display=\'none\'" />';
         return iconSvg(p.icon, 64);
@@ -1116,6 +1182,7 @@
         { id: 51, name: "Probiótico 10 Bilhões UFC", desc: "30 cápsulas · flora intestinal", cat: "suplementos", price: 54.90, old: 64.90, rating: 4.7, reviews: 96, icon: "capsule", tint: 4 },
         { id: 52, name: "Pré-Treino Explosão", desc: "Pote 300 g · frutas vermelhas · com cafeína", cat: "suplementos", price: 79.90, old: 94.90, rating: 4.7, reviews: 187, icon: "jar", tint: 3 }
       ];
+
       /* ---------- Firebase (opcional): produtos do Firestore ---------- */
       /* Se firebase-config.js estiver preenchida com a config real, a loja
          carrega os produtos da coleção "products" (só os ativos, ordenados
@@ -1174,7 +1241,7 @@
             snap.forEach(function (doc) { list.push(mapFirestoreProduct(doc, list.length)); });
             PRODUCTS = list;
             cart = {}; rxById = {}; // limpa a sacola: os ids dos produtos mudaram
-            renderPills(); renderGrid(); renderCart();
+            renderPills(); renderSidebar(); renderGrid(); renderCart();
           })
           .catch(function (err) {
             console.warn("JetFarma: não foi possível carregar os produtos do Firestore; usando o catálogo de demonstração.", err);
@@ -1266,8 +1333,13 @@
       }
 
       /* ---------- Render: categories ---------- */
+      function setCategory(id) {
+        activeCat = id;
+        renderPills(); renderSidebar(); renderGrid(true);
+      }
       function renderPills() {
         var wrap = byId("categoryPills");
+        if (!wrap) return;
         wrap.innerHTML = "";
         CATEGORIES.forEach(function (c) {
           var n = c.id === "todos" ? PRODUCTS.length : PRODUCTS.filter(function (p) { return p.cat === c.id; }).length;
@@ -1276,9 +1348,29 @@
           b.className = "pill" + (activeCat === c.id ? " active" : "");
           b.innerHTML = c.label + ' <span class="n">' + n + "</span>";
           b.setAttribute("aria-pressed", activeCat === c.id ? "true" : "false");
+          b.addEventListener("click", function () { setCategory(c.id); });
+          wrap.appendChild(b);
+        });
+      }
+      function renderSidebar() {
+        var wrap = byId("categorySidebar");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        CATEGORIES.forEach(function (c) {
+          var n = c.id === "todos" ? PRODUCTS.length : PRODUCTS.filter(function (p) { return p.cat === c.id; }).length;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "side-cat" + (activeCat === c.id ? " active" : "");
+          b.innerHTML = '<span class="side-label"><span class="side-dot"></span>' + c.label + '</span> <span class="n">' + n + "</span>";
+          b.setAttribute("aria-pressed", activeCat === c.id ? "true" : "false");
+          b.setAttribute("aria-label", "Filtrar por " + c.label + ", " + n + " produtos");
           b.addEventListener("click", function () {
-            activeCat = c.id;
-            renderPills(); renderGrid(true);
+            setCategory(c.id);
+            var main = document.querySelector(".catalog-main");
+            if (main && window.innerWidth >= 1024) {
+              var y = main.getBoundingClientRect().top + window.pageYOffset - 92;
+              if (window.pageYOffset > y + 40) window.scrollTo({ top: y, behavior: "smooth" });
+            }
           });
           wrap.appendChild(b);
         });
@@ -1714,6 +1806,7 @@
       }
 
       renderPills();
+      renderSidebar();
       renderGrid(true);
       renderHoodOptions();
       renderCart();
