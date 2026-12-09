@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>JetFarma — Painel Administrativo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#edf5f1; --bg-soft:#e2efe8; --surface:#ffffff; --surface-2:#f4faf7;
+        --ink:#0b2239; --ink-2:#33506b; --muted:#64798a; --line:#d5e4dc;
+        --teal:#07947c; --teal-dark:#056e5c; --teal-soft:#dcf3ec;
+        --navy:#0b2a4a; --navy-2:#103a63; --orange:#ff7a1a; --orange-dark:#e85f00; --orange-soft:#ffecdc;
+        --red:#d64541; --red-soft:#fdf0ef;
+        --shadow:0 18px 40px -18px rgba(11,42,74,.28);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#08131d; --bg-soft:#0b1a29; --surface:#101f31; --surface-2:#0d1a29;
+          --ink:#eaf3f6; --ink-2:#b9cdd9; --muted:#8ba3b3; --line:#22384f;
+          --teal:#22c3a3; --teal-dark:#17a186; --teal-soft:#0f2f2c;
+          --red-soft:#3a1715;
+        }
+      }
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.5}
+      h1,h2,h3{font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;margin:0}
+      button{font-family:inherit;cursor:pointer}
+      input,select,textarea{font-family:inherit}
+      .wrap{max-width:1060px;margin:0 auto;padding:0 18px 60px}
+
+      header.top{background:var(--navy);color:#fff}
+      header.top .in{max-width:1060px;margin:0 auto;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+      .logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff}
+      .logo .mark{width:42px;height:42px;border-radius:12px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;flex-shrink:0}
+      .logo b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.25rem;display:block;line-height:1.1}
+      .logo b em{font-style:normal;color:#35c9a7}
+      .logo small{color:#ff9a4d;font-weight:800;letter-spacing:.14em;font-size:.62rem;text-transform:uppercase}
+      header.top .sp{flex:1}
+      header.top .who{font-size:.85rem;color:#b9cfdf;text-align:right}
+      .btn{border:none;border-radius:12px;font-weight:800;padding:11px 16px;font-size:.9rem;min-height:2.7rem}
+      .btn-teal{background:var(--teal);color:#fff}
+      .btn-navy{background:var(--navy);color:#fff}
+      .btn-ghost{background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink)}
+      .btn-danger{background:var(--red);color:#fff}
+      .btn-sm{padding:8px 12px;min-height:2.3rem;font-size:.82rem}
+      .btn:disabled{opacity:.55;cursor:not-allowed}
+
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-top:22px}
+      .card h2{font-size:1.25rem;margin-bottom:6px}
+      .card .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+      .field{margin-top:14px}
+      .field label{display:block;font-size:.82rem;font-weight:800;margin-bottom:6px;color:var(--ink-2)}
+      .field label i{font-style:normal;color:var(--red)}
+      .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem;color:var(--ink)}
+      .field textarea{resize:vertical;min-height:70px}
+      .field .hint{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:5px}
+      .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:640px){.row2{grid-template-columns:1fr}}
+      .checks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+      .check{display:inline-flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;padding:11px 14px;font-weight:800;font-size:.9rem;cursor:pointer;min-height:2.9rem}
+      .check input{width:19px;height:19px;accent-color:var(--teal);margin:0}
+      .check:has(input:checked){border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+      .err{display:none;background:var(--red-soft);border:1.5px solid #f3c1bd;color:#8c2f2a;border-radius:12px;padding:11px 14px;font-size:.88rem;font-weight:700;margin-top:14px}
+      .err.show{display:block}
+      .ok-msg{display:none;background:var(--teal-soft);border:1.5px solid #9fd8c6;color:var(--teal-dark);border-radius:12px;padding:11px 14px;font-size:.88rem;font-weight:700;margin-top:14px}
+      .ok-msg.show{display:block}
+      @media (prefers-color-scheme: dark){.err{color:#f0b3ae}.ok-msg{color:#7fe3cb}}
+
+      .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+      @media (max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+      .stat b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.7rem;display:block;line-height:1.1}
+      .stat span{font-size:.85rem;color:var(--muted);font-weight:700}
+      .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+      .toolbar input,.toolbar select{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px;font-size:.92rem;color:var(--ink);min-height:2.7rem}
+      .toolbar input{flex:1;min-width:200px}
+      .plist{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+      .pitem{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+      .pitem.off{opacity:.62}
+      .thumb{width:64px;height:64px;border-radius:14px;background:var(--teal-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;flex-shrink:0;overflow:hidden}
+      .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+      .pinfo{flex:1;min-width:0}
+      .pinfo b{font-size:1rem}
+      .pinfo p{margin:2px 0 0;color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .pmeta{font-size:.82rem;font-weight:700;color:var(--ink-2);margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+      .badge{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.72rem;font-weight:800}
+      .badge.ctrl{background:#fdeceb;color:#a12c28;border:1px solid #f3c1bd}
+      .badge.rx{background:#fff4e0;color:#8a5a00;border:1px solid #f0d9a8}
+      .badge.off{background:#eef2f4;color:#5b6b7a;border:1px solid var(--line)}
+      .badge.on{background:var(--teal-soft);color:var(--teal-dark);border:1px solid #9fd8c6}
+      .pacts{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+      @media (max-width:640px){.pacts{flex-direction:row;flex-wrap:wrap}}
+      .empty{color:var(--muted);text-align:center;padding:28px 10px;font-weight:600}
+      .photo-preview{margin-top:10px;max-width:180px;border-radius:12px;border:1.5px solid var(--line);display:none}
+      .photo-preview.show{display:block}
+      .warn{background:#fff4e0;border:1.5px solid #f0d9a8;color:#6d4c00;border-radius:var(--radius);padding:18px 20px;margin-top:22px;font-size:.92rem}
+      .warn b{display:block;margin-bottom:6px}
+      .warn ol{margin:8px 0 0;padding-left:20px}
+      @media (prefers-color-scheme: dark){.warn{background:#3a2c10;border-color:#6b5518;color:#f5d98a}}
+      [hidden]{display:none !important}
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="in">
+        <a class="logo" href="index.html">
+          <span class="mark">✚</span>
+          <span><b>Jet<em>Farma</em></b><small>Saúde que chega voando</small></span>
+        </a>
+        <span class="sp"></span>
+        <span class="who" id="whoBox" hidden></span>
+        <button class="btn btn-ghost" id="logoutBtn" type="button" hidden>Sair</button>
+        <a class="btn btn-teal" href="index.html" style="text-decoration:none">Ver loja</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Aviso quando o Firebase ainda não foi configurado -->
+      <section class="warn" id="configWarning" hidden>
+        <b>⚠️ Firebase ainda não configurado</b>
+        Para usar o painel, complete a configuração no arquivo <code>firebase-config.js</code>:
+        <ol>
+          <li>Crie o projeto no <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console do Firebase</a> e ative Authentication (e-mail/senha), Firestore e Storage.</li>
+          <li>Copie a configuração do app da Web e cole em <code>firebase-config.js</code>.</li>
+          <li>Mude <code>JETFARMA_FIREBASE_CONFIGURED</code> para <code>true</code> e publique as regras (<code>firestore.rules</code> e <code>storage.rules</code>).</li>
+        </ol>
+        O passo a passo completo está no <code>README.md</code>, seção "Painel administrativo (Firebase)".
+      </section>
+
+      <!-- Login -->
+      <section class="card" id="loginBox" hidden>
+        <h2>Entrar no painel</h2>
+        <p class="sub">Acesso restrito ao administrador da farmácia. Use o e-mail e a senha criados no Firebase Authentication.</p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginEmail">E-mail <i>*</i></label>
+            <input id="loginEmail" type="email" required autocomplete="username" placeholder="admin@farmacia.com.br" />
+          </div>
+          <div class="field">
+            <label for="loginPass">Senha <i>*</i></label>
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Sua senha" />
+          </div>
+          <p class="err" id="loginErr"></p>
+          <div style="margin-top:16px"><button class="btn btn-teal" id="loginBtn" type="submit">Entrar</button></div>
+        </form>
+      </section>
+
+      <!-- Painel -->
+      <section id="panel" hidden>
+        <div class="stats">
+          <div class="stat"><b id="statTotal">0</b><span>produtos cadastrados</span></div>
+          <div class="stat"><b id="statActive">0</b><span>ativos na loja</span></div>
+          <div class="stat"><b id="statCtrl">0</b><span>de uso controlado</span></div>
+        </div>
+
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Buscar produto por nome…" />
+          <select id="catFilter" aria-label="Filtrar por categoria"></select>
+          <button class="btn btn-teal" id="newBtn" type="button">+ Novo produto</button>
+        </div>
+        <p class="ok-msg" id="okMsg"></p>
+
+        <!-- Formulário de produto -->
+        <section class="card" id="formCard" hidden>
+          <h2 id="formTitle">Novo produto</h2>
+          <p class="sub">Os campos com <span style="color:var(--red)">*</span> são obrigatórios.</p>
+          <form id="productForm">
+            <input type="hidden" id="fId" />
+            <div class="field">
+              <label for="fName">Nome do produto <i>*</i></label>
+              <input id="fName" required maxlength="120" placeholder="Ex.: Dipirona 500 mg/mL — gotas 20 mL" />
+            </div>
+            <div class="field">
+              <label for="fDesc">Descrição</label>
+              <textarea id="fDesc" maxlength="300" placeholder="Ex.: Gotas · frasco 20 mL · dor e febre"></textarea>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="fPrice">Preço (R$) <i>*</i></label>
+                <input id="fPrice" type="number" min="0.01" step="0.01" required placeholder="12.90" />
+              </div>
+              <div class="field">
+                <label for="fOldPrice">Preço antigo (R$) — opcional</label>
+                <input id="fOldPrice" type="number" min="0" step="0.01" placeholder="16.90" />
+                <p class="hint">Preenchido, o site mostra o desconto.</p>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="fCategory">Categoria <i>*</i></label>
+                <select id="fCategory"></select>
+              </div>
+              <div class="field">
+                <label for="fStock">Estoque (unidades)</label>
+                <input id="fStock" type="number" min="0" step="1" placeholder="Deixe vazio se não controla estoque" />
+                <p class="hint">Com estoque 0, o produto aparece como "Esgotado" na loja.</p>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="fIcon">Ícone (quando não há foto)</label>
+                <select id="fIcon"></select>
+              </div>
+              <div class="field">
+                <label for="fTint">Cor do cartão (1 a 6)</label>
+                <select id="fTint">
+                  <option value="1">1 — Verde</option>
+                  <option value="2">2 — Menta</option>
+                  <option value="3">3 — Azul</option>
+                  <option value="4">4 — Lilás</option>
+                  <option value="5">5 — Pêssego</option>
+                  <option value="6">6 — Areia</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fTag">Selo — opcional</label>
+              <input id="fTag" maxlength="30" placeholder="Ex.: Oferta, Mais vendido" />
+            </div>
+            <div class="field">
+              <label for="fPhotoFile">Foto do produto</label>
+              <input id="fPhotoFile" type="file" accept="image/*" />
+              <p class="hint">Envia a imagem para o Firebase Storage (máx. 5 MB). Ou cole uma URL abaixo.</p>
+              <img id="fPhotoPreview" class="photo-preview" alt="Pré-visualização da foto" />
+            </div>
+            <div class="field">
+              <label for="fPhotoUrl">URL da foto — opcional</label>
+              <input id="fPhotoUrl" type="url" placeholder="https://…" />
+            </div>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="fControlled" /> Uso controlado</label>
+              <label class="check"><input type="checkbox" id="fRx" /> Exige receita (tarja vermelha)</label>
+              <label class="check"><input type="checkbox" id="fActive" checked /> Ativo na loja</label>
+            </div>
+            <p class="hint" style="margin-top:8px">Marcando "Uso controlado", a loja pede a receita do cliente por item e bloqueia só aquele item quando não há receita.</p>
+            <p class="err" id="formErr"></p>
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-teal" id="saveBtn" type="submit">Salvar produto</button>
+              <button class="btn btn-ghost" id="cancelBtn" type="button">Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="plist" id="productList"></div>
+      </section>
+    </main>
+
+    <script src="firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+    <script>
+      "use strict";
+
+      var CATEGORIES = [
+        { id: "dor", label: "Medicamentos" },
+        { id: "controlados", label: "Uso Controlado" },
+        { id: "vitaminas", label: "Vitaminas" },
+        { id: "suplementos", label: "Suplementos" },
+        { id: "tecnicos", label: "Materiais Técnicos" },
+        { id: "pele", label: "Pele e Beleza" },
+        { id: "bebe", label: "Bebê e Família" },
+        { id: "higiene", label: "Higiene" },
+        { id: "casa", label: "Saúde em Casa" }
+      ];
+      var ICONS = ["pill", "capsule", "drop", "syrup", "bottle", "sun", "cream", "spray", "baby", "thermo", "mask", "jar", "gel", "band", "syringe", "device"];
+      var CAT_LABEL = {};
+      CATEGORIES.forEach(function (c) { CAT_LABEL[c.id] = c.label; });
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function fmt(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+      function showErr(el, msg) { el.textContent = msg; el.classList.add("show"); }
+      function hideErr(el) { el.textContent = ""; el.classList.remove("show"); }
+      function showOk(msg) {
+        var el = $("okMsg");
+        el.textContent = msg; el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 4000);
+      }
+      function authErrorMsg(err) {
+        var code = (err && err.code) || "";
+        if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password")
+          return "E-mail ou senha incorretos.";
+        if (code === "auth/too-many-requests")
+          return "Muitas tentativas. Aguarde alguns minutos e tente novamente.";
+        if (code === "auth/invalid-email") return "E-mail inválido.";
+        if (code === "auth/network-request-failed") return "Sem conexão. Verifique a internet e tente novamente.";
+        return (err && err.message) || "Não foi possível entrar.";
+      }
+
+      /* ---------- Configuração ---------- */
+      var cfg = window.JETFARMA_FIREBASE_CONFIG || {};
+      var configured = !!window.JETFARMA_FIREBASE_CONFIGURED
+        && cfg.apiKey && cfg.apiKey.indexOf("SUA_") !== 0
+        && cfg.projectId && cfg.projectId.indexOf("SEU_") !== 0;
+
+      var db = null, auth = null, storage = null;
+      var allProducts = []; // {id, ...dados}
+      var unsubscribe = null;
+
+      /* Preenche os selects de categoria e ícone */
+      (function fillSelects() {
+        var cf = $("catFilter");
+        cf.innerHTML = '<option value="todos">Todas as categorias</option>' +
+          CATEGORIES.map(function (c) { return '<option value="' + c.id + '">' + c.label + "</option>"; }).join("");
+        $("fCategory").innerHTML = CATEGORIES.map(function (c) { return '<option value="' + c.id + '">' + c.label + "</option>"; }).join("");
+        $("fIcon").innerHTML = ICONS.map(function (ic) { return '<option value="' + ic + '">' + ic + "</option>"; }).join("");
+      })();
+
+      if (!configured) {
+        $("configWarning").hidden = false;
+      } else {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(cfg);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          storage = firebase.storage();
+        } catch (e) {
+          $("configWarning").hidden = false;
+          console.error("JetFarma admin: falha ao iniciar o Firebase.", e);
+        }
+      }
+
+      /* ---------- Login ---------- */
+      $("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        hideErr($("loginErr"));
+        var btn = $("loginBtn");
+        btn.disabled = true; btn.textContent = "Entrando…";
+        auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
+          .catch(function (err) { showErr($("loginErr"), authErrorMsg(err)); })
+          .finally(function () { btn.disabled = false; btn.textContent = "Entrar"; });
+      });
+      $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
+
+      if (auth) {
+        auth.onAuthStateChanged(function (user) {
+          var logged = !!user;
+          $("loginBox").hidden = logged || !configured ? true : false;
+          $("panel").hidden = !logged;
+          $("logoutBtn").hidden = !logged;
+          $("whoBox").hidden = !logged;
+          if (logged) {
+            $("whoBox").textContent = "Logado como " + user.email;
+            startListener();
+          } else {
+            if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+            allProducts = [];
+            renderList();
+          }
+        });
+      } else if (configured) {
+        $("loginBox").hidden = false;
+      }
+      if (!configured) $("loginBox").hidden = true;
+
+      /* ---------- Lista de produtos (tempo real) ---------- */
+      function startListener() {
+        if (unsubscribe) unsubscribe();
+        unsubscribe = db.collection("products").orderBy("name").onSnapshot(function (snap) {
+          allProducts = [];
+          snap.forEach(function (doc) {
+            var d = doc.data() || {};
+            d.id = doc.id;
+            allProducts.push(d);
+          });
+          renderStats();
+          renderList();
+        }, function (err) {
+          console.error("JetFarma admin: erro ao ler produtos.", err);
+          showOk("Erro ao carregar produtos: " + (err.message || err));
+        });
+      }
+
+      function renderStats() {
+        $("statTotal").textContent = allProducts.length;
+        $("statActive").textContent = allProducts.filter(function (p) { return p.active !== false; }).length;
+        $("statCtrl").textContent = allProducts.filter(function (p) { return !!p.controlled; }).length;
+      }
+
+      function filteredProducts() {
+        var q = ($("searchInput").value || "").toLowerCase().trim();
+        var cat = $("catFilter").value;
+        return allProducts.filter(function (p) {
+          if (cat !== "todos" && p.category !== cat) return false;
+          if (q && String(p.name || "").toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+      }
+
+      function renderList() {
+        var list = $("productList");
+        var items = filteredProducts();
+        if (!items.length) {
+          list.innerHTML = '<div class="empty">Nenhum produto encontrado. Clique em "+ Novo produto" para cadastrar o primeiro.</div>';
+          return;
+        }
+        list.innerHTML = "";
+        items.forEach(function (p) {
+          var div = document.createElement("div");
+          div.className = "pitem" + (p.active === false ? " off" : "");
+          var thumb = p.photoUrl
+            ? '<img src="' + esc(p.photoUrl) + '" alt="" />'
+            : esc(String(p.name || "?").charAt(0).toUpperCase());
+          var badges = "";
+          if (p.controlled) badges += '<span class="badge ctrl">Uso controlado</span>';
+          if (p.rx) badges += '<span class="badge rx">Receita obrigatória</span>';
+          badges += p.active === false
+            ? '<span class="badge off">Inativo</span>'
+            : '<span class="badge on">Ativo</span>';
+          div.innerHTML =
+            '<div class="thumb">' + thumb + "</div>" +
+            '<div class="pinfo">' +
+              "<b>" + esc(p.name) + "</b>" +
+              "<p>" + esc(p.description || "") + "</p>" +
+              '<div class="pmeta"><span>' + esc(CAT_LABEL[p.category] || p.category || "") + "</span>" +
+              "<span>" + fmt(p.price) + "</span>" +
+              "<span>Estoque: " + (p.stock == null ? "—" : p.stock) + "</span>" + badges + "</div>" +
+            "</div>" +
+            '<div class="pacts">' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-act="edit">Editar</button>' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle">' + (p.active === false ? "Ativar" : "Desativar") + "</button>" +
+              '<button type="button" class="btn btn-danger btn-sm" data-act="del">Excluir</button>' +
+            "</div>";
+          div.querySelector('[data-act="edit"]').addEventListener("click", function () { openForm(p); });
+          div.querySelector('[data-act="toggle"]').addEventListener("click", function () {
+            db.collection("products").doc(p.id).update({ active: p.active === false, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+              .then(function () { showOk("Produto " + (p.active === false ? "ativado" : "desativado") + "."); })
+              .catch(function (err) { showOk("Erro: " + (err.message || err)); });
+          });
+          div.querySelector('[data-act="del"]').addEventListener("click", function () {
+            if (!window.confirm('Excluir o produto "' + (p.name || "") + '"?\n\nEssa ação não pode ser desfeita.')) return;
+            db.collection("products").doc(p.id).delete()
+              .then(function () { showOk("Produto excluído."); })
+              .catch(function (err) { showOk("Erro ao excluir: " + (err.message || err)); });
+          });
+          list.appendChild(div);
+        });
+      }
+
+      $("searchInput").addEventListener("input", renderList);
+      $("catFilter").addEventListener("change", renderList);
+
+      /* ---------- Formulário ---------- */
+      $("newBtn").addEventListener("click", function () { openForm(null); });
+      $("cancelBtn").addEventListener("click", function () { closeForm(); });
+
+      function openForm(p) {
+        $("formCard").hidden = false;
+        $("formTitle").textContent = p ? "Editar produto" : "Novo produto";
+        hideErr($("formErr"));
+        $("fId").value = p ? p.id : "";
+        $("fName").value = p ? (p.name || "") : "";
+        $("fDesc").value = p ? (p.description || "") : "";
+        $("fPrice").value = p && p.price != null ? p.price : "";
+        $("fOldPrice").value = p && p.oldPrice != null ? p.oldPrice : "";
+        $("fCategory").value = p ? (p.category || "dor") : "dor";
+        $("fStock").value = p && p.stock != null ? p.stock : "";
+        $("fIcon").value = p ? (p.icon || "pill") : "pill";
+        $("fTint").value = p && p.tint != null ? String(p.tint) : "1";
+        $("fTag").value = p ? (p.tag || "") : "";
+        $("fPhotoFile").value = "";
+        $("fPhotoUrl").value = p ? (p.photoUrl || "") : "";
+        $("fControlled").checked = !!(p && p.controlled);
+        $("fRx").checked = !!(p && p.rx);
+        $("fActive").checked = !p || p.active !== false;
+        var prev = $("fPhotoPreview");
+        if (p && p.photoUrl) { prev.src = p.photoUrl; prev.classList.add("show"); }
+        else { prev.removeAttribute("src"); prev.classList.remove("show"); }
+        $("formCard").scrollIntoView({ behavior: "smooth" });
+        $("fName").focus();
+      }
+
+      function closeForm() {
+        $("formCard").hidden = true;
+        $("productForm").reset();
+        $("fId").value = "";
+        var prev = $("fPhotoPreview");
+        prev.removeAttribute("src"); prev.classList.remove("show");
+      }
+
+      $("fPhotoFile").addEventListener("change", function () {
+        var file = $("fPhotoFile").files && $("fPhotoFile").files[0];
+        var prev = $("fPhotoPreview");
+        if (file) {
+          prev.src = URL.createObjectURL(file);
+          prev.classList.add("show");
+        } else {
+          prev.removeAttribute("src"); prev.classList.remove("show");
+        }
+      });
+      $("fPhotoUrl").addEventListener("input", function () {
+        var url = $("fPhotoUrl").value.trim();
+        var prev = $("fPhotoPreview");
+        if (url) { prev.src = url; prev.classList.add("show"); }
+        else if (!$("fPhotoFile").files.length) { prev.removeAttribute("src"); prev.classList.remove("show"); }
+      });
+
+      $("productForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        hideErr($("formErr"));
+        var name = $("fName").value.trim();
+        var price = parseFloat(String($("fPrice").value).replace(",", "."));
+        if (!name) { showErr($("formErr"), "Informe o nome do produto."); return; }
+        if (!(price > 0)) { showErr($("formErr"), "Informe um preço válido maior que zero."); return; }
+        var oldPriceRaw = $("fOldPrice").value.trim();
+        var oldPrice = oldPriceRaw === "" ? null : parseFloat(oldPriceRaw.replace(",", "."));
+        var stockRaw = $("fStock").value.trim();
+        var stock = stockRaw === "" ? null : parseInt(stockRaw, 10);
+
+        var btn = $("saveBtn");
+        btn.disabled = true; btn.textContent = "Salvando…";
+
+        var file = $("fPhotoFile").files && $("fPhotoFile").files[0];
+        var uploadPromise = Promise.resolve($("fPhotoUrl").value.trim() || null);
+        if (file) {
+          btn.textContent = "Enviando foto…";
+          var safeName = String(file.name || "foto").replace(/[^a-zA-Z0-9._-]/g, "_");
+          var ref = storage.ref("products/" + Date.now() + "_" + safeName);
+          uploadPromise = ref.put(file).then(function () { return ref.getDownloadURL(); });
+        }
+
+        uploadPromise.then(function (photoUrl) {
+          var data = {
+            name: name,
+            description: $("fDesc").value.trim(),
+            price: price,
+            oldPrice: oldPrice,
+            category: $("fCategory").value,
+            stock: stock,
+            icon: $("fIcon").value,
+            tint: parseInt($("fTint").value, 10) || 1,
+            tag: $("fTag").value.trim() || null,
+            photoUrl: photoUrl,
+            controlled: $("fControlled").checked,
+            rx: $("fRx").checked,
+            active: $("fActive").checked,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          var id = $("fId").value;
+          if (id) {
+            return db.collection("products").doc(id).update(data);
+          }
+          data.rating = 5;
+          data.reviews = 0;
+          data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          return db.collection("products").add(data);
+        }).then(function () {
+          showOk("Produto salvo com sucesso.");
+          closeForm();
+        }).catch(function (err) {
+          showErr($("formErr"), "Erro ao salvar: " + (err.message || err));
+        }).finally(function () {
+          btn.disabled = false; btn.textContent = "Salvar produto";
+        });
+      });
+    </script>
+  </body>
+</html>

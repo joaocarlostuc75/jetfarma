@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// JetFarma — Regras do Cloud Storage (fotos dos produtos)
+// - Leitura pública das fotos em /products (o site exibe as imagens).
+// - Upload/remoção: somente usuário autenticado, apenas imagens,
+//   com no máximo 5 MB por arquivo.
+//
+// Como publicar: firebase deploy --only storage
+// (ou cole este conteúdo em Storage > Regras no console do Firebase).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /products/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    // Todo o resto: bloqueado.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

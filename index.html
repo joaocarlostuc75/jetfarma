@@ -230,6 +230,7 @@
       }
       .card-visual{position:relative;height:138px;display:flex;align-items:center;justify-content:center}
       .card-visual svg{width:64px;height:64px}
+      .card-visual img{width:100%;height:100%;object-fit:cover;display:block}
       .tint-1{background:#dcf3ec;color:#05705e}.tint-2{background:#ffe9d2;color:#c2570a}
       .tint-3{background:#dbeafe;color:#1d4ed8}.tint-4{background:#fde8f1;color:#be2f6d}
       .tint-5{background:#e6e0fb;color:#5b3df0}.tint-6{background:#fef3c7;color:#a16207}
@@ -792,6 +793,7 @@
       </div>
     </aside>
 
+    <script src="firebase-config.js"></script>
     <script>
       "use strict";
       var WA_NUMBER = "5594981028614";
@@ -832,6 +834,11 @@
       };
       function iconSvg(name, size) {
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.pill) + "</svg>";
+      }
+
+      function productVisual(p) {
+        if (p.photo) return '<img src="' + String(p.photo).replace(/"/g, "") + '" alt="' + String(p.name).replace(/"/g, "") + '" loading="lazy" onerror="this.style.display=\'none\'" />';
+        return iconSvg(p.icon, 64);
       }
 
       var PRODUCTS = [
@@ -888,6 +895,71 @@
         { id: 51, name: "Probiótico 10 Bilhões UFC", desc: "30 cápsulas · flora intestinal", cat: "suplementos", price: 54.90, old: 64.90, rating: 4.7, reviews: 96, icon: "capsule", tint: 4 },
         { id: 52, name: "Pré-Treino Explosão", desc: "Pote 300 g · frutas vermelhas · com cafeína", cat: "suplementos", price: 79.90, old: 94.90, rating: 4.7, reviews: 187, icon: "jar", tint: 3 }
       ];
+
+      /* ---------- Firebase (opcional): produtos do Firestore ---------- */
+      /* Se firebase-config.js estiver preenchida com a config real, a loja
+         carrega os produtos da coleção "products" (só os ativos, ordenados
+         por nome). Se a config ainda for o exemplo, ou se o carregamento
+         falhar, a loja continua com os 52 produtos de demonstração. */
+      function firebaseConfigured() {
+        var c = window.JETFARMA_FIREBASE_CONFIG || {};
+        return !!window.JETFARMA_FIREBASE_CONFIGURED
+          && c.apiKey && c.apiKey.indexOf("SUA_") !== 0
+          && c.projectId && c.projectId.indexOf("SEU_") !== 0;
+      }
+      function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = src; s.async = true;
+          s.onload = resolve;
+          s.onerror = function () { reject(new Error("Falha ao carregar " + src)); };
+          document.head.appendChild(s);
+        });
+      }
+      function mapFirestoreProduct(doc, i) {
+        var d = doc.data() || {};
+        var cat = d.category || d.cat || "dor";
+        if (!CAT_LABEL[cat]) cat = "dor";
+        return {
+          id: 1000 + i, // id numérico interno; o id do documento fica em docId
+          docId: doc.id,
+          name: d.name || "Produto",
+          desc: d.description || d.desc || "",
+          cat: cat,
+          price: Number(d.price) || 0,
+          old: d.oldPrice != null ? Number(d.oldPrice) : (d.old != null ? Number(d.old) : null),
+          rating: d.rating != null ? Number(d.rating) : 5,
+          reviews: d.reviews != null ? Number(d.reviews) : 0,
+          tag: d.tag || null,
+          icon: d.icon || "pill",
+          tint: d.tint != null ? Number(d.tint) : 1,
+          rx: !!d.rx,
+          ctrl: !!d.controlled,
+          photo: d.photoUrl || d.photo || null,
+          stock: d.stock != null ? Number(d.stock) : null,
+          active: d.active !== false
+        };
+      }
+      function loadProductsFromFirebase() {
+        if (!firebaseConfigured()) return; // config de exemplo: mantém o catálogo de demonstração
+        loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+          .then(function () { return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+          .then(function () {
+            if (!firebase.apps.length) firebase.initializeApp(window.JETFARMA_FIREBASE_CONFIG);
+            return firebase.firestore().collection("products").where("active", "==", true).orderBy("name").get();
+          })
+          .then(function (snap) {
+            if (snap.empty) return; // coleção vazia: mantém os produtos de demonstração
+            var list = [];
+            snap.forEach(function (doc) { list.push(mapFirestoreProduct(doc, list.length)); });
+            PRODUCTS = list;
+            cart = {}; rxById = {}; // limpa a sacola: os ids dos produtos mudaram
+            renderPills(); renderGrid(); renderCart();
+          })
+          .catch(function (err) {
+            console.warn("JetFarma: não foi possível carregar os produtos do Firestore; usando o catálogo de demonstração.", err);
+          });
+      }
 
       var CITY_FEE = 5; // taxa única para TODOS os bairros de Tucuruí em pedidos abaixo de R$ 20 (até R$ 20); acima de R$ 20, grátis
       var HOODS = [
@@ -1050,12 +1122,14 @@
                 '<p class="blocked-msg' + (ans === "nao" ? " show" : "") + '">Sem receita, só este item fica bloqueado — o restante do pedido segue normalmente.</p>' +
               '</div>';
             }
+          } else if (p.stock === 0) {
+            foot = '<button type="button" class="add-btn" disabled style="opacity:.55;cursor:not-allowed">Esgotado</button>';
           } else {
             foot = '<button type="button" class="add-btn" data-act="add">' +
               '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar</button>';
           }
           card.innerHTML =
-            '<div class="card-visual tint-' + p.tint + '">' + tagHtml + iconSvg(p.icon, 64) + "</div>" +
+            '<div class="card-visual tint-' + p.tint + '">' + tagHtml + productVisual(p) + "</div>" +
             '<div class="card-body">' +
               '<span class="card-cat">' + CAT_LABEL[p.cat] + "</span>" +
               '<span class="card-name">' + p.name + "</span>" +
@@ -1413,6 +1487,7 @@
       renderHoodOptions();
       renderHoods();
       renderCart();
+      loadProductsFromFirebase(); // se houver config Firebase real, troca o catálogo pelo do Firestore
     </script>
   </body>
 </html>

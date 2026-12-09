@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// JetFarma — Regras do Cloud Firestore
+// - A loja (pública) só lê produtos com active == true.
+// - O painel administrativo (usuário autenticado) lê todos e escreve.
+// - Qualquer outra coleção/documento fica bloqueada.
+//
+// Como publicar: firebase deploy --only firestore:rules
+// (ou cole este conteúdo em Firestore > Regras no console do Firebase).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /products/{productId} {
+      // Leitura: pública apenas para produtos ativos; admin autenticado lê tudo.
+      allow read: if resource.data.active == true || request.auth != null;
+      // Escrita (criar, editar, excluir): somente usuário autenticado.
+      allow create, update, delete: if request.auth != null;
+    }
+
+    // Todo o resto: bloqueado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
