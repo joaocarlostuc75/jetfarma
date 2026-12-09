@@ -102,4 +102,8 @@ O painel (`admin.html`) permite ao dono da farmácia cadastrar, editar e excluir
 
 ## Preço de um similar
 
-A definir com a Apps do Jota — https://appsdojota.dev
+- **Tabela: R$ 4.500** — site similar completo, com painel administrativo (Firebase).
+- **Promocional à vista / lançamento: R$ 3.900.**
+- **Piso de negociação: R$ 3.500** (nunca abaixo).
+- O painel admin com Firebase **faz parte do pacote** — a configuração do projeto Firebase é parte da entrega.
+- Portfólio: https://appsdojota.dev/jetfarma
