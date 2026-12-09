@@ -147,7 +147,11 @@
             <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Sua senha" />
           </div>
           <p class="err" id="loginErr"></p>
-          <div style="margin-top:16px"><button class="btn btn-teal" id="loginBtn" type="submit">Entrar</button></div>
+          <p class="ok-msg" id="loginOk"></p>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-teal" id="loginBtn" type="submit">Entrar</button>
+            <button class="btn btn-ghost btn-sm" id="forgotBtn" type="button">Esqueci a senha</button>
+          </div>
         </form>
       </section>
 
@@ -165,6 +169,7 @@
           <button class="btn btn-teal" id="newBtn" type="button">+ Novo produto</button>
         </div>
         <p class="ok-msg" id="okMsg"></p>
+        <p class="err" id="errMsg"></p>
 
         <!-- Formulário de produto -->
         <section class="card" id="formCard" hidden>
@@ -252,10 +257,10 @@
     </main>
 
     <script src="firebase-config.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js" integrity="sha384-6I0gWsz4FIAr30c0TxIxJnPQuJiZ1FfILdZrgJdjxTH3R8dgPGTvexbyqTvReV6Z" crossorigin="anonymous"></script>
     <script>
       "use strict";
 
@@ -285,6 +290,22 @@
         var el = $("okMsg");
         el.textContent = msg; el.classList.add("show");
         setTimeout(function () { el.classList.remove("show"); }, 4000);
+      }
+      /* D12: erros do painel usam a caixa vermelha (.err), nunca a verde de sucesso. */
+      function showErrMsg(msg) {
+        var el = $("errMsg");
+        el.textContent = msg; el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 8000);
+      }
+      /* M9: URL de preview da foto, revogada ao trocar de arquivo/fechar o form. */
+      var previewUrl = null;
+      function revokePreview() {
+        if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e) {} previewUrl = null; }
+      }
+      function setPreview(src) {
+        var prev = $("fPhotoPreview");
+        if (src) { prev.src = src; prev.classList.add("show"); }
+        else { revokePreview(); prev.removeAttribute("src"); prev.classList.remove("show"); }
       }
       function authErrorMsg(err) {
         var code = (err && err.code) || "";
@@ -329,11 +350,20 @@
           console.error("JetFarma admin: falha ao iniciar o Firebase.", e);
         }
       }
+      if (configured && !auth) {
+        /* D13: Firebase configurado mas auth indisponível (CDN fora ou config
+           inválida) — avisa na tela de login em vez de travar o botão. */
+        setTimeout(function () { showErr($("loginErr"), "Não foi possível conectar ao Firebase. Verifique a configuração em firebase-config.js e recarregue a página."); }, 0);
+      }
 
       /* ---------- Login ---------- */
       $("loginForm").addEventListener("submit", function (e) {
         e.preventDefault();
         hideErr($("loginErr"));
+        if (!auth) { // D13: sem auth, não tenta logar nem trava o botão
+          showErr($("loginErr"), "Não foi possível conectar ao Firebase. Verifique a configuração e recarregue a página.");
+          return;
+        }
         var btn = $("loginBtn");
         btn.disabled = true; btn.textContent = "Entrando…";
         auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
@@ -341,6 +371,20 @@
           .finally(function () { btn.disabled = false; btn.textContent = "Entrar"; });
       });
       $("logoutBtn").addEventListener("click", function () { auth.signOut(); });
+      /* M8: recuperação de senha via Firebase Auth. */
+      $("forgotBtn").addEventListener("click", function () {
+        hideErr($("loginErr"));
+        var ok = $("loginOk"); ok.textContent = ""; ok.classList.remove("show");
+        var email = $("loginEmail").value.trim();
+        if (!email) { showErr($("loginErr"), "Digite seu e-mail acima para receber o link de recuperação."); return; }
+        if (!auth) { showErr($("loginErr"), "Não foi possível conectar ao Firebase. Verifique a configuração e recarregue a página."); return; }
+        auth.sendPasswordResetEmail(email)
+          .then(function () {
+            ok.textContent = "E-mail de recuperação enviado para " + email + ". Verifique a caixa de entrada (e o spam).";
+            ok.classList.add("show");
+          })
+          .catch(function (err) { showErr($("loginErr"), authErrorMsg(err)); });
+      });
 
       if (auth) {
         auth.onAuthStateChanged(function (user) {
@@ -377,7 +421,7 @@
           renderList();
         }, function (err) {
           console.error("JetFarma admin: erro ao ler produtos.", err);
-          showOk("Erro ao carregar produtos: " + (err.message || err));
+          showErrMsg("Erro ao carregar produtos: " + (err.message || err));
         });
       }
 
@@ -435,13 +479,13 @@
           div.querySelector('[data-act="toggle"]').addEventListener("click", function () {
             db.collection("products").doc(p.id).update({ active: p.active === false, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
               .then(function () { showOk("Produto " + (p.active === false ? "ativado" : "desativado") + "."); })
-              .catch(function (err) { showOk("Erro: " + (err.message || err)); });
+              .catch(function (err) { showErrMsg("Erro: " + (err.message || err)); });
           });
           div.querySelector('[data-act="del"]').addEventListener("click", function () {
             if (!window.confirm('Excluir o produto "' + (p.name || "") + '"?\n\nEssa ação não pode ser desfeita.')) return;
             db.collection("products").doc(p.id).delete()
               .then(function () { showOk("Produto excluído."); })
-              .catch(function (err) { showOk("Erro ao excluir: " + (err.message || err)); });
+              .catch(function (err) { showErrMsg("Erro ao excluir: " + (err.message || err)); });
           });
           list.appendChild(div);
         });
@@ -473,9 +517,7 @@
         $("fControlled").checked = !!(p && p.controlled);
         $("fRx").checked = !!(p && p.rx);
         $("fActive").checked = !p || p.active !== false;
-        var prev = $("fPhotoPreview");
-        if (p && p.photoUrl) { prev.src = p.photoUrl; prev.classList.add("show"); }
-        else { prev.removeAttribute("src"); prev.classList.remove("show"); }
+        if (p && p.photoUrl) setPreview(p.photoUrl); else setPreview(null);
         $("formCard").scrollIntoView({ behavior: "smooth" });
         $("fName").focus();
       }
@@ -484,25 +526,37 @@
         $("formCard").hidden = true;
         $("productForm").reset();
         $("fId").value = "";
-        var prev = $("fPhotoPreview");
-        prev.removeAttribute("src"); prev.classList.remove("show");
+        setPreview(null);
       }
 
       $("fPhotoFile").addEventListener("change", function () {
         var file = $("fPhotoFile").files && $("fPhotoFile").files[0];
-        var prev = $("fPhotoPreview");
         if (file) {
-          prev.src = URL.createObjectURL(file);
-          prev.classList.add("show");
+          /* D14: valida tipo e tamanho antes de qualquer upload. */
+          if (!file.type || file.type.indexOf("image/") !== 0) {
+            showErr($("formErr"), "A foto precisa ser uma imagem (JPG, PNG ou WebP).");
+            $("fPhotoFile").value = "";
+            setPreview(null);
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            showErr($("formErr"), "A foto é maior que 5 MB. Envie uma imagem menor.");
+            $("fPhotoFile").value = "";
+            setPreview(null);
+            return;
+          }
+          hideErr($("formErr"));
+          revokePreview();
+          previewUrl = URL.createObjectURL(file);
+          setPreview(previewUrl);
         } else {
-          prev.removeAttribute("src"); prev.classList.remove("show");
+          setPreview(null);
         }
       });
       $("fPhotoUrl").addEventListener("input", function () {
         var url = $("fPhotoUrl").value.trim();
-        var prev = $("fPhotoPreview");
-        if (url) { prev.src = url; prev.classList.add("show"); }
-        else if (!$("fPhotoFile").files.length) { prev.removeAttribute("src"); prev.classList.remove("show"); }
+        if (url) { revokePreview(); setPreview(url); }
+        else if (!$("fPhotoFile").files.length) { setPreview(null); }
       });
 
       $("productForm").addEventListener("submit", function (e) {
@@ -514,6 +568,7 @@
         if (!(price > 0)) { showErr($("formErr"), "Informe um preço válido maior que zero."); return; }
         var oldPriceRaw = $("fOldPrice").value.trim();
         var oldPrice = oldPriceRaw === "" ? null : parseFloat(oldPriceRaw.replace(",", "."));
+        if (oldPrice != null && !(oldPrice > price)) { showErr($("formErr"), "O preço antigo deve ser maior que o preço atual para mostrar o desconto."); return; }
         var stockRaw = $("fStock").value.trim();
         var stock = stockRaw === "" ? null : parseInt(stockRaw, 10);
 
@@ -525,7 +580,8 @@
         if (file) {
           btn.textContent = "Enviando foto…";
           var safeName = String(file.name || "foto").replace(/[^a-zA-Z0-9._-]/g, "_");
-          var ref = storage.ref("products/" + Date.now() + "_" + safeName);
+          // Caminho com o UID do admin: exigido pelas regras do Storage (D20).
+          var ref = storage.ref("products/" + auth.currentUser.uid + "/" + Date.now() + "_" + safeName);
           uploadPromise = ref.put(file).then(function () { return ref.getDownloadURL(); });
         }
 
@@ -550,7 +606,7 @@
           if (id) {
             return db.collection("products").doc(id).update(data);
           }
-          data.rating = 5;
+          data.rating = 0; // sem avaliações: a loja exibe "Sem avaliações" (D16)
           data.reviews = 0;
           data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           return db.collection("products").add(data);

@@ -8,9 +8,9 @@ Site demonstrativo para vender um similar a farmácias e drogarias: catálogo co
 
 - Catálogo com 52 produtos fictícios em categorias: Medicamentos, Uso Controlado, Suplementos, Materiais Técnicos, Vitaminas, Pele e Beleza, Bebê e Família, Higiene e Saúde em Casa
 - Busca ao vivo, filtros por categoria e ordenação
-- Carrinho com checkout no WhatsApp (pedido formatado)
+- Carrinho com checkout no WhatsApp (pedido formatado, com nome e telefone do cliente; a sacola é limpa após o envio para não duplicar o pedido)
 - Entrega por bairro: R$ 5,00 fixo para bairros de Tucuruí em pedidos até R$ 20,00; **frete grátis acima de R$ 20,00**; Vilas Permanente, Tropical e Vila Marabá com frete fixo de R$ 10,00
-- Medicamentos de uso controlado com pergunta **"Tem receita? Sim / Não"** por item: sem receita, só aquele item é bloqueado e o restante do pedido segue
+- Medicamentos de uso controlado e antibióticos com receita obrigatória passam pela pergunta **"Tem receita? Sim / Não"** por item: sem receita, só aquele item é bloqueado e o restante do pedido segue
 - Envio de receita pelo WhatsApp após o pedido
 - Modo claro/escuro
 
@@ -23,8 +23,9 @@ Produtos, preços e endereço são **fictícios** (demonstração). O contato no
 - `index.html` — a loja (site público)
 - `admin.html` — painel administrativo (login + cadastro de produtos)
 - `firebase-config.js` — configuração do Firebase (com valores de exemplo; colar a config real do projeto)
-- `firestore.rules` — regras do Firestore (leitura pública só de produtos ativos; escrita só autenticado)
-- `storage.rules` — regras do Storage (leitura pública das fotos; upload só autenticado, imagens até 5 MB)
+- `firestore.rules` — regras do Firestore (leitura pública só de produtos ativos; escrita SOMENTE de administradores, com validação de esquema)
+- `storage.rules` — regras do Storage (leitura pública das fotos; upload só de administradores, na pasta do próprio UID, imagens até 5 MB)
+- `vercel.json` — cabeçalhos de segurança (CSP, `X-Frame-Options: SAMEORIGIN`)
 
 ## Como publicar
 
@@ -44,10 +45,17 @@ O painel (`admin.html`) permite ao dono da farmácia cadastrar, editar e excluir
    - No menu **Build > Authentication**, clique em **Começar**.
    - Na aba **Método de login**, ative **E-mail/senha**.
    - Na aba **Usuários**, clique em **Adicionar usuário** e crie o acesso do administrador (e-mail + senha forte). É com esse login que se entra no `admin.html`.
+   - Anote o **UID** do usuário criado (clique no usuário para ver o UID).
+
+   **Importante — liberar o admin para escrever:** as regras do Firestore e do Storage só permitem escrita a administradores, e o admin é identificado por um documento na coleção `admins`. Sem esse documento, o login funciona mas qualquer tentativa de salvar/excluir produto é negada.
+   - Em **Build > Firestore Database**, crie a coleção `admins` e um documento com **ID igual ao UID** do usuário do passo anterior (campo pode ser só `email`, com o e-mail do admin).
+   - **Não existe tela de cadastro no site/painel** — contas só são criadas no console. Uma conta criada por fora (pela API do Auth) não consegue escrever nada sem o documento em `admins`.
+   - Para trocar a senha depois, use o botão **"Esqueci a senha"** na tela de login do painel.
 
 3. **Criar o banco Firestore**
    - No menu **Build > Firestore Database**, clique em **Criar banco de dados**.
    - Escolha **Iniciar no modo de produção** e a localização mais próxima (ex.: `southamerica-east1` — São Paulo).
+   - **Não é preciso criar índice composto:** a loja busca apenas os produtos ativos (`where("active", "==", true)`) e ordena por nome no JavaScript, então a consulta funciona sem nenhuma configuração extra.
 
 4. **Ativar o Storage (fotos dos produtos)**
    - No menu **Build > Storage**, clique em **Começar** e conclua com as regras padrão (elas serão substituídas no passo 6).
@@ -87,7 +95,9 @@ O painel (`admin.html`) permite ao dono da farmácia cadastrar, editar e excluir
 ### Segurança
 
 - A loja lê apenas produtos com `active == true`; o painel (usuário autenticado) lê todos.
-- Só usuários autenticados criam, editam ou excluem produtos e enviam fotos.
+- **Escrita só de administradores:** criar, editar ou excluir produtos e enviar fotos exige que o UID do usuário logado exista como documento em `admins/{uid}` (ver passo 2 acima). Contas comuns não escrevem nada.
+- As regras validam o esquema do produto (`price` número > 0, `oldPrice` maior que `price` quando preenchido, tamanhos máximos etc.) e as fotos vão para a pasta do próprio UID (`products/{uid}/...`).
+- Os scripts do Firebase são carregados com SRI (`integrity`) e o site envia cabeçalhos de segurança via `vercel.json` (CSP e `X-Frame-Options: SAMEORIGIN`).
 - **Não compartilhe a senha do admin nem cole credenciais do Firebase em lugar público.** As regras de segurança estão em `firestore.rules` e `storage.rules` — publique-as antes de colocar produtos reais.
 
 ## Preço de um similar

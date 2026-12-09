@@ -1,9 +1,11 @@
 rules_version = '2';
 
-// JetFarma — Regras do Cloud Firestore
-// - A loja (pública) só lê produtos com active == true.
-// - O painel administrativo (usuário autenticado) lê todos e escreve.
-// - Qualquer outra coleção/documento fica bloqueada.
+// JetFarma — regras do Cloud Firestore.
+// Escrita SOMENTE para administradores: o UID do admin precisa existir como
+// documento em /admins/{uid}. Criar o documento após criar o usuário no
+// Firebase Authentication (ver README.md, seção "Painel administrativo").
+// O painel não tem tela de cadastro — contas novas criadas pela API do Auth
+// NÃO conseguem escrever nada aqui (D2).
 //
 // Como publicar: firebase deploy --only firestore:rules
 // (ou cole este conteúdo em Firestore > Regras no console do Firebase).
@@ -11,11 +13,48 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Documento de admin: só o próprio admin pode ler; a criação é feita
+    // manualmente no console (ou por outro admin) — nunca por regra de
+    // escrita aberta, senão qualquer um se promoveria a admin.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update, delete: if false;
+    }
+
     match /products/{productId} {
       // Leitura: pública apenas para produtos ativos; admin autenticado lê tudo.
       allow read: if resource.data.active == true || request.auth != null;
-      // Escrita (criar, editar, excluir): somente usuário autenticado.
-      allow create, update, delete: if request.auth != null;
+      // Escrita só do admin, com validação de esquema (D19).
+      allow create, update: if isAdmin() && validProduct();
+      allow delete: if isAdmin();
+    }
+
+    function validProduct() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && d.price is number && d.price > 0 && d.price < 100000
+        && (!('oldPrice' in d) || d.oldPrice == null
+            || (d.oldPrice is number && d.oldPrice > d.price))
+        && d.category is string && d.category.size() > 0
+        && (!('description' in d) || d.description == null
+            || (d.description is string && d.description.size() <= 300))
+        && (!('stock' in d) || d.stock == null
+            || (d.stock is int && d.stock >= 0))
+        && (!('controlled' in d) || d.controlled is bool)
+        && (!('rx' in d) || d.rx is bool)
+        && (!('active' in d) || d.active is bool)
+        && (!('rating' in d) || (d.rating is number && d.rating >= 0 && d.rating <= 5))
+        && (!('reviews' in d) || (d.reviews is int && d.reviews >= 0))
+        && (!('tag' in d) || d.tag == null
+            || (d.tag is string && d.tag.size() <= 30))
+        && (!('photoUrl' in d) || d.photoUrl == null || d.photoUrl is string)
+        && (!('icon' in d) || d.icon is string)
+        && (!('tint' in d) || (d.tint is int && d.tint >= 1 && d.tint <= 6));
     }
 
     // Todo o resto: bloqueado.
