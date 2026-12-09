@@ -453,19 +453,39 @@
         html{scroll-behavior:auto}
         *,*::before,*::after{transition:none!important;animation:none!important}
       }
+
+      /* ---------- Animações de entrada ---------- */
+      @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+      .card{animation:cardIn .45s ease both}
+      .card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(16,42,67,.16)}
+      .reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+      .reveal.in{opacity:1;transform:none}
+      .btn{transition:transform .25s ease,box-shadow .25s ease}
+      .btn:hover{transform:translateY(-1px)}
+      @media (prefers-reduced-motion: reduce){.card{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+
+      /* ---------- Como Chegar ---------- */
+      .map-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+      @media (max-width:820px){.map-grid{grid-template-columns:1fr}}
+      .map-frame{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+      .map-frame iframe{width:100%;height:330px;border:0;display:block}
+      .map-side p{margin:0 0 12px;color:var(--ink-2)}
+
+      /* ---------- Modal institucional ---------- */
+      .foot-link{display:block;background:none;border:0;padding:3px 0;font:inherit;font-size:.88rem;color:inherit;text-align:left;cursor:pointer}
+      .foot-link:hover{text-decoration:underline}
+      .modal-overlay{position:fixed;inset:0;background:rgba(6,24,38,.62);display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;z-index:90;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+      .modal-overlay.open{opacity:1;visibility:visible}
+      .modal{background:var(--surface);color:var(--ink);border-radius:var(--radius);max-width:640px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+      .modal-head{position:sticky;top:0;background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+      .modal-head h3{font-size:1.1rem;margin:0}
+      .modal-head button{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:36px;height:36px;font-size:1rem;cursor:pointer;color:var(--ink)}
+      .modal-body{padding:18px 20px 22px;font-size:.92rem;line-height:1.65;color:var(--ink-2)}
+      .modal-body p{margin:0 0 12px}
+      .modal-body b{color:var(--ink)}
     </style>
   </head>
   <body>
-
-    <div class="topbar">
-      <div class="container">
-        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffb37a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Entrega em <strong>20 a 55 min</strong>, conforme o bairro · <strong>grátis</strong> em compras acima de R$ 20 em Tucuruí · abaixo de R$ 20: <strong>taxa única de R$ 5</strong> para todos os bairros de Tucuruí · Vilas Permanente, Tropical e Marabá: <strong>frete fixo de R$ 10</strong></span>
-        <span class="tb-right">
-          <span>Seg a Sáb · 7h às 22h</span>
-          <span>Dom · 8h às 20h</span>
-        </span>
-      </div>
-    </div>
 
     <header class="site">
       <div class="container header-in">
@@ -515,7 +535,7 @@
               <a class="btn btn-ghost" href="#entrega">Consultar meu bairro</a>
             </div>
             <div class="hero-stats">
-              <div><b>20<i>min</i></b><span>entrega mais rápida · Centro</span></div>
+              <div><b>52</b><span>produtos no catálogo</span></div>
               <div><b>4.9<i>★</i></b><span>avaliação dos clientes</span></div>
               <div><b>+2.400</b><span>pedidos entregues</span></div>
             </div>
@@ -527,10 +547,6 @@
             <div class="float-chip chip-doc">
               <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M12 8v6M9 11h6"/></svg></span>
               <span>Farmacêutico online<small>tire dúvidas no WhatsApp</small></span>
-            </div>
-            <div class="float-chip chip-time">
-              <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
-              <span>Pedido saiu agora<small>chega em ± 28 min no Centro</small></span>
             </div>
           </div>
         </div>
@@ -602,7 +618,7 @@
               <ol class="steps">
                 <li>
                   <span class="num">1</span>
-                  <span><b>Monte sua sacola</b><p>Busque no catálogo, adicione os produtos e escolha o bairro de entrega.</p></span>
+                  <span><b>Monte sua sacola</b><p>Busque no catálogo, adicione os produtos e digite o bairro de entrega.</p></span>
                 </li>
                 <li>
                   <span class="num">2</span>
@@ -613,14 +629,6 @@
                   <span><b>Receba voando</b><p>O motoboy sai na hora e você paga na entrega: Pix, cartão ou dinheiro.</p></span>
                 </li>
               </ol>
-            </div>
-            <div class="hood-card">
-              <header>
-                <b>Bairros atendidos</b>
-                <span class="free-note">Grátis acima de R$ 20 em Tucuruí · R$ 5 abaixo de R$ 20 · Vilas: frete fixo R$ 10</span>
-              </header>
-              <p style="padding:12px 18px 0;font-size:.88rem;color:var(--muted);font-weight:600">Não achou seu bairro na lista? Sem problema: na sacola você pode <strong style="color:var(--ink)">digitar o seu bairro</strong> — a taxa de R$ 5 vale para qualquer bairro de Tucuruí em pedidos abaixo de R$ 20.</p>
-              <div id="hoodList"></div>
             </div>
           </div>
         </div>
@@ -668,6 +676,29 @@
           </div>
         </div>
       </section>
+
+      <!-- COMO CHEGAR -->
+      <section class="block" id="como-chegar">
+        <div class="container">
+          <div class="sec-head">
+            <div>
+              <h2>Como chegar</h2>
+              <p>Estamos no Centro de Tucuruí — retire seu pedido na loja ou receba em casa.</p>
+            </div>
+          </div>
+          <div class="map-grid">
+            <div class="map-frame">
+              <iframe title="Mapa — JetFarma, Rua das Acácias, 450, Centro, Tucuruí-PA" src="https://www.google.com/maps?q=Rua%20das%20Ac%C3%A1cias%2C%20450%2C%20Centro%2C%20Tucuru%C3%AD%20-%20PA&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+            <div class="map-side">
+              <p><b>JetFarma — Farmácia delivery</b><br />Rua das Acácias, 450 — Centro<br />Tucuruí — PA · CEP 68455-000</p>
+              <p>Segunda a sábado · 7h às 22h<br />Domingo e feriados · 8h às 20h</p>
+              <a class="btn btn-teal" href="https://www.google.com/maps/search/?api=1&query=Rua+das+Ac%C3%A1cias%2C+450%2C+Centro%2C+Tucuru%C3%AD+-+PA" target="_blank" rel="noopener">Abrir no Google Maps</a>
+              <p style="margin-top:14px;font-size:.88rem;color:var(--muted)">Prefere receber em casa? Monte a sacola, digite seu bairro e finalize pelo WhatsApp — a taxa aparece antes de confirmar.</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site">
@@ -688,6 +719,14 @@
             <span>A partir de 20 min nos bairros centrais</span>
             <span>Grátis acima de R$ 20 em Tucuruí · R$ 5 abaixo de R$ 20 em qualquer bairro de Tucuruí · Vilas: frete fixo R$ 10</span>
             <span>Retirada na loja sem taxa</span>
+          </div>
+          <div class="foot-col">
+            <b>Institucional</b>
+            <button type="button" class="foot-link" data-page="lgpd">Política de Privacidade (LGPD)</button>
+            <button type="button" class="foot-link" data-page="crf">Responsável Técnico (CRF)</button>
+            <button type="button" class="foot-link" data-page="anvisa">ANVISA</button>
+            <button type="button" class="foot-link" data-page="rdcs">Normas e RDCs</button>
+            <a class="foot-link" href="#como-chegar">Como chegar</a>
           </div>
         </div>
         <div class="demo-note">
@@ -793,6 +832,17 @@
       </div>
     </aside>
 
+
+    <!-- Modal: páginas institucionais -->
+    <div class="modal-overlay" id="pageModal" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pageModalTitle">
+        <div class="modal-head">
+          <h3 id="pageModalTitle"></h3>
+          <button type="button" id="pageModalClose" aria-label="Fechar">✕</button>
+        </div>
+        <div class="modal-body" id="pageModalBody"></div>
+      </div>
+    </div>
     <script src="firebase-config.js"></script>
     <script>
       "use strict";
@@ -1096,10 +1146,11 @@
           return;
         }
         grid.innerHTML = "";
-        list.forEach(function (p) {
+        list.forEach(function (p, i) {
           var qty = cart[p.id] || 0;
           var card = document.createElement("article");
           card.className = "card";
+          card.style.animationDelay = Math.min(i, 11) * 45 + "ms";
           var tagHtml = "";
           if (p.ctrl) tagHtml = '<span class="tag rx">Uso controlado</span>';
           else if (p.rx) tagHtml = '<span class="tag rx">Receita obrigatória</span>';
@@ -1163,6 +1214,7 @@
       /* ---------- Render: hoods ---------- */
       function renderHoods() {
         var list = byId("hoodList");
+        if (!list) return; // lista de bairros removida da página; a taxa segue no checkout
         list.innerHTML = "";
         HOODS.forEach(function (h) {
           var row = document.createElement("div");
@@ -1481,6 +1533,77 @@
         byId("changeField").style.display = e.target.value === "Dinheiro" ? "block" : "none";
       });
       byId("checkoutBtn").addEventListener("click", checkout);
+
+
+      /* ---------- Páginas institucionais ---------- */
+      var INST_PAGES = {
+        lgpd: { title: "Política de Privacidade (LGPD)", body: [
+          "A JetFarma trata os seus dados pessoais conforme a Lei nº 13.709/2018 (LGPD).",
+          "<b>O que coletamos:</b> nome, telefone/WhatsApp, endereço de entrega e os itens do pedido — informados por você ao finalizar a compra pelo WhatsApp.",
+          "<b>Para que usamos:</b> confirmar o pedido, preparar os produtos, entregar ou disponibilizar a retirada e tirar dúvidas sobre o pedido. Não vendemos nem compartilhamos os seus dados com terceiros, exceto quando necessário para a entrega.",
+          "<b>Seus direitos:</b> você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento, falando com a gente no WhatsApp (94) 98102-8614.",
+          "<b>Retenção:</b> guardamos os dados somente pelo tempo necessário para atender ao pedido e cumprir obrigações legais.",
+          "<i>Página demonstrativa: os dados desta loja são fictícios.</i>"
+        ]},
+        crf: { title: "Responsável Técnico (CRF)", body: [
+          "A JetFarma atua sob a responsabilidade técnica de farmacêutico devidamente inscrito no Conselho Regional de Farmácia (CRF-PA).",
+          "É o responsável técnico quem supervisiona a dispensação de medicamentos, confere receitas e orienta o uso correto e seguro dos produtos.",
+          "Medicamentos de uso controlado só são vendidos mediante receita válida, conforme a Portaria SVS/MS nº 344/1998 — sem receita, o item fica bloqueado no pedido.",
+          "<i>Dados demonstrativos: nesta loja modelo, o nome e o número de inscrição do responsável técnico são fictícios e devem ser substituídos pelos dados reais da farmácia.</i>"
+        ]},
+        anvisa: { title: "ANVISA", body: [
+          "A JetFarma segue as normas da Agência Nacional de Vigilância Sanitária (ANVISA) para farmácias e drogarias.",
+          "Trabalhamos com produtos registrados na ANVISA, lacrados, com nota fiscal e validade conferida antes da entrega.",
+          "A dispensação segue as Boas Práticas Farmacêuticas (RDC nº 44/2009) e a venda de medicamentos controlados exige receita válida (Portaria SVS/MS nº 344/1998).",
+          "<i>Dados demonstrativos: o número da Autorização de Funcionamento (AFE) desta loja modelo é fictício e deve ser substituído pelo da farmácia real.</i>"
+        ]},
+        rdcs: { title: "Normas e RDCs", body: [
+          "A JetFarma observa as principais normas sanitárias aplicáveis a farmácias e drogarias:",
+          "<b>RDC nº 44/2009</b> — Boas Práticas Farmacêuticas para o controle sanitário do funcionamento, da dispensação e da comercialização de produtos em farmácias e drogarias.",
+          "<b>RDC nº 20/2011</b> — Controle de medicamentos à base de substâncias classificadas como antimicrobianos: venda somente com receita, retida na farmácia.",
+          "<b>RDC nº 96/2008</b> — Propaganda e publicidade de medicamentos, com informações claras sobre uso, contraindicações e a orientação de consultar o farmacêutico.",
+          "<b>Portaria SVS/MS nº 344/1998</b> — Regulamento técnico sobre substâncias e medicamentos sujeitos a controle especial.",
+          "<b>Lei nº 13.709/2018 (LGPD)</b> — Proteção de dados pessoais dos clientes.",
+          "<i>Página demonstrativa: consulte sempre o farmacêutico responsável para dúvidas sobre normas e medicamentos.</i>"
+        ]}
+      };
+      function openInstPage(key) {
+        var pg = INST_PAGES[key];
+        if (!pg) return;
+        byId("pageModalTitle").textContent = pg.title;
+        byId("pageModalBody").innerHTML = pg.body.map(function (p) { return "<p>" + p + "</p>"; }).join("");
+        var m = byId("pageModal");
+        m.classList.add("open");
+        m.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+      function closeInstPage() {
+        var m = byId("pageModal");
+        m.classList.remove("open");
+        m.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+      document.querySelectorAll("[data-page]").forEach(function (el) {
+        el.addEventListener("click", function () { openInstPage(el.getAttribute("data-page")); });
+      });
+      byId("pageModalClose").addEventListener("click", closeInstPage);
+      byId("pageModal").addEventListener("click", function (e) { if (e.target === byId("pageModal")) closeInstPage(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeInstPage(); });
+
+      /* ---------- Animações de entrada ---------- */
+      (function () {
+        var els = document.querySelectorAll(".block, .hero, .rx-band, footer.site");
+        if (!("IntersectionObserver" in window)) {
+          els.forEach(function (el) { el.classList.add("in"); });
+          return;
+        }
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add("in"); obs.unobserve(en.target); }
+          });
+        }, { threshold: 0.08 });
+        els.forEach(function (el) { el.classList.add("reveal"); obs.observe(el); });
+      })();
 
       renderPills();
       renderGrid();
